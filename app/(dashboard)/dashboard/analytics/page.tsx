@@ -1,30 +1,40 @@
 import type { Metadata } from "next"
+import type { LucideIcon } from "lucide-react"
 import { BarChart3, TrendingUp, Users, Eye, Clock } from "lucide-react"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Badge } from "@/components/ui/badge"
 import { Separator } from "@/components/ui/separator"
+import { StatCard } from "@/components/dashboard/stat-card"
 
-export const metadata: Metadata = { title: "분석 | Next Starter" }
+export const metadata: Metadata = { title: "분석" }
 
-const PERIOD_STATS = {
+interface PeriodStatItem {
+  label: string
+  value: string
+  icon: LucideIcon
+  change: string
+  trend: "good" | "bad"
+}
+
+const PERIOD_STATS: Record<"today" | "week" | "month", PeriodStatItem[]> = {
   today: [
-    { label: "페이지뷰", value: "1,204", icon: Eye, change: "+5.2%", trend: "up" },
-    { label: "신규 방문자", value: "342", icon: Users, change: "+2.1%", trend: "up" },
-    { label: "이탈률", value: "42.3%", icon: TrendingUp, change: "-1.2%", trend: "up" },
-    { label: "평균 체류 시간", value: "3m 14s", icon: Clock, change: "+0.3%", trend: "up" },
+    { label: "페이지뷰", value: "1,204", icon: Eye, change: "+5.2%", trend: "good" },
+    { label: "신규 방문자", value: "342", icon: Users, change: "+2.1%", trend: "good" },
+    { label: "이탈률", value: "42.3%", icon: TrendingUp, change: "-1.2%", trend: "good" },
+    { label: "평균 체류 시간", value: "3m 14s", icon: Clock, change: "+0.3%", trend: "good" },
   ],
   week: [
-    { label: "페이지뷰", value: "8,920", icon: Eye, change: "+12.4%", trend: "up" },
-    { label: "신규 방문자", value: "2,104", icon: Users, change: "+8.7%", trend: "up" },
-    { label: "이탈률", value: "39.7%", icon: TrendingUp, change: "-2.5%", trend: "up" },
-    { label: "평균 체류 시간", value: "3m 42s", icon: Clock, change: "+4.1%", trend: "up" },
+    { label: "페이지뷰", value: "8,920", icon: Eye, change: "+12.4%", trend: "good" },
+    { label: "신규 방문자", value: "2,104", icon: Users, change: "+8.7%", trend: "good" },
+    { label: "이탈률", value: "39.7%", icon: TrendingUp, change: "-2.5%", trend: "good" },
+    { label: "평균 체류 시간", value: "3m 42s", icon: Clock, change: "+4.1%", trend: "good" },
   ],
   month: [
-    { label: "페이지뷰", value: "38,542", icon: Eye, change: "+18.9%", trend: "up" },
-    { label: "신규 방문자", value: "9,210", icon: Users, change: "+15.3%", trend: "up" },
-    { label: "이탈률", value: "37.1%", icon: TrendingUp, change: "-4.8%", trend: "up" },
-    { label: "평균 체류 시간", value: "4m 05s", icon: Clock, change: "+7.2%", trend: "up" },
+    { label: "페이지뷰", value: "38,542", icon: Eye, change: "+18.9%", trend: "good" },
+    { label: "신규 방문자", value: "9,210", icon: Users, change: "+15.3%", trend: "good" },
+    { label: "이탈률", value: "37.1%", icon: TrendingUp, change: "-4.8%", trend: "good" },
+    { label: "평균 체류 시간", value: "4m 05s", icon: Clock, change: "+7.2%", trend: "good" },
   ],
 }
 
@@ -62,25 +72,9 @@ export default function AnalyticsPage() {
         {(["today", "week", "month"] as const).map((period) => (
           <TabsContent key={period} value={period}>
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mt-4">
-              {PERIOD_STATS[period].map((stat) => {
-                const Icon = stat.icon
-                return (
-                  <Card key={stat.label}>
-                    <CardHeader className="flex flex-row items-center justify-between pb-2">
-                      <CardTitle className="text-sm font-medium text-muted-foreground">
-                        {stat.label}
-                      </CardTitle>
-                      <Icon className="h-4 w-4 text-muted-foreground" />
-                    </CardHeader>
-                    <CardContent>
-                      <p className="text-2xl font-bold">{stat.value}</p>
-                      <p className="mt-1 text-xs text-green-600 dark:text-green-400">
-                        {stat.change} 전 기간 대비
-                      </p>
-                    </CardContent>
-                  </Card>
-                )
-              })}
+              {PERIOD_STATS[period].map((stat) => (
+                <StatCard key={stat.label} {...stat} compareLabel="전 기간 대비" />
+              ))}
             </div>
           </TabsContent>
         ))}
@@ -129,7 +123,13 @@ export default function AnalyticsPage() {
                     <span className="font-medium">{source.source}</span>
                     <span className="text-muted-foreground">{source.sessions} ({source.percent}%)</span>
                   </div>
-                  <div className="h-2 rounded-full bg-muted overflow-hidden">
+                  <div
+                    className="h-2 rounded-full bg-muted overflow-hidden"
+                    role="progressbar"
+                    aria-valuenow={source.percent}
+                    aria-valuemax={100}
+                    aria-label={`${source.source} ${source.percent}%`}
+                  >
                     <div
                       className="h-full rounded-full bg-primary"
                       style={{ width: `${source.percent}%` }}

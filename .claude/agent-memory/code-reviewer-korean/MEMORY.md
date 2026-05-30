@@ -1,0 +1,1 @@
+- [대시보드 리뷰 2026-05-30](review-dashboard-2026-05-30.md) — stat 카드 3중 중복, trend 로직 버그, main 중첩, cn() 미사용 패턴 발견

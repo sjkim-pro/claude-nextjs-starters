@@ -2,8 +2,9 @@ import type { Metadata } from "next"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Separator } from "@/components/ui/separator"
 import { Badge } from "@/components/ui/badge"
+import { cn } from "@/lib/utils"
 
-export const metadata: Metadata = { title: "설정 | Next Starter" }
+export const metadata: Metadata = { title: "설정" }
 
 const SETTING_SECTIONS = [
   {
@@ -84,11 +85,12 @@ export default function SettingsPage() {
                         </Badge>
                       ) : (
                         <span
-                          className={`text-sm ${
+                          className={cn(
+                            "text-sm",
                             item.type === "readonly" || item.type === "secret"
                               ? "text-muted-foreground font-mono"
                               : "text-foreground"
-                          }`}
+                          )}
                         >
                           {item.value}
                         </span>
